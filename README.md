@@ -23,10 +23,6 @@ A lightweight, single-file HTTP client tool for testing API endpoints. Built wit
 - **Loading States**: Animated skeleton loaders while fetching requests
 - **Keyboard Shortcuts**: Press Enter in input fields to submit requests
 
-## Usage
-
-Simply open `index.html` in any modern web browser. No installation or setup required.
-
 ### Making Requests
 
 1. Select an HTTP method from the dropdown
@@ -42,27 +38,3 @@ Simply open `index.html` in any modern web browser. No installation or setup req
 - **CorsProxy.io (Public proxy)**: Default proxy option
 - **AllOrigins (Public proxy)**: Alternative proxy service
 - **CodeTabs (Public proxy)**: Alternative proxy service
-
-## Default Headers
-
-The tool includes these default headers:
-- `Cache-Control: no-cache`
-- `Pragma: no-cache`
-- `Accept: */*`
-- `Cookie:` (empty by default)
-- `User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36`
-
-## Browser Compatibility
-
-Works in all modern browsers that support:
-- ES6+ JavaScript
-- Fetch API
-- CSS Flexbox
-
-## License
-
-This project is open source and available for personal and commercial use.
-
-## Contributing
-
-Contributions, issues, and feature requests are welcome!
