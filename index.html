@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Tool</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M4.5 3h15a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13A2.5 2.5 0 0 1 4.5 3zm1 4v10h13V7H5.5zm2 2h9v2h-9V9zm0 4h6v2h-6v-2z'/%3E%3C/svg%3E">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #252525;
+            border-bottom: 1px solid #333;
+            padding: 16px 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .github-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            color: #e0e0e0;
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+
+        .github-link:hover {
+            color: #ffffff;
+        }
+
+        .github-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .column {
+            flex: 0 0 50%;
+            display: flex;
+            flex-direction: column;
+            background: #1f1f1f;
+            min-height: 0;
+        }
+
+        .column-left {
+            border-right: 1px solid #333;
+        }
+
+        .column-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+        }
+
+        .column-header h2 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .column-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .column-content.right-column {
+            padding: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .response-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            min-height: 0;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #444;
+            font-size: 13px;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        select {
+            width: 120px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        .headers-container {
+            border: 1px solid #444;
+            padding: 12px;
+            background: #252525;
+        }
+
+        .header-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .header-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .header-row input {
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #ccc;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #333;
+        }
+
+        .btn-danger {
+            border-color: #555;
+        }
+
+        .btn-danger:hover {
+            background: #333;
+        }
+
+        .btn-send {
+            padding: 10px 24px;
+            border: 1px solid #555;
+            background: #555;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn-send:hover {
+            background: #666;
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            background: #333;
+            color: #ccc;
+        }
+
+        .status-success {
+            background: #2d4a2d;
+            color: #81c784;
+        }
+
+        .status-error {
+            background: #4a2d2d;
+            color: #e57373;
+        }
+
+        .status-info {
+            background: #2d3a4a;
+            color: #64b5f6;
+        }
+
+        .status-loading {
+            background: #555;
+            color: #ccc;
+        }
+
+        .response-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #2a2a2a 0%, #333 50%, #2a2a2a 100%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s ease-in-out infinite;
+            border-radius: 4px;
+            min-height: 20px;
+        }
+
+        @keyframes skeleton-loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-header-row {
+            height: 18px;
+            margin-bottom: 4px;
+        }
+
+        .skeleton-body {
+            height: 400px;
+        }
+
+        #response-content:not([hidden]) {
+            flex-direction: column;
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+
+        .response-headers-section {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 16px;
+            min-height: 0;
+            max-height: 30%;
+        }
+
+        .response-headers-content {
+            border: 1px solid #444;
+            padding: 8px;
+            background: #252525;
+            overflow: auto;
+        }
+
+        .response-body-section {
+            flex: 1 1 80%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .response-body-content {
+            border: 1px solid #444;
+            padding: 16px;
+            background: #252525;
+            overflow: auto;
+            min-height: 0;
+        }
+
+        .proxy-mode-section {
+            margin-top: 12px;
+        }
+
+        .proxy-mode-title {
+            margin-bottom: 8px;
+        }
+
+        .select-full-width {
+            width: 100%;
+        }
+
+        .btn-add-header {
+            margin-top: 8px;
+        }
+
+        .response-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #444;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 12px;
+            font-weight: 500;
+            color: #999;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: color 0.2s;
+        }
+
+        .tab.active {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .response-headers-list {
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .response-headers-list div {
+            padding: 3px 6px;
+        }
+
+        .response-headers-list div:nth-child(even) {
+            background: #2a2a2a;
+        }
+
+        .response-body {
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #444;
+            border-top: 2px solid #ccc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-response {
+            color: #666;
+            font-size: 13px;
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-left">
+            <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff">
+                <path
+                    d="M4.5 3h15a2.5 2.5 0 0 1 2.5 2.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13A2.5 2.5 0 0 1 4.5 3zm1 4v10h13V7H5.5zm2 2h9v2h-9V9zm0 4h6v2h-6v-2z" />
+            </svg>
+            <h1>HTTP Tool</h1>
+        </div>
+        <a href="https://github.com/tcboni/http-tool" target="_blank" rel="noopener noreferrer" class="github-link"
+            aria-label="View on GitHub">
+            <svg class="github-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+            </svg>
+        </a>
+    </div>
+
+    <div class="main-container">
+        <div class="column column-left">
+            <div class="column-header">
+                <h2>Request</h2>
+            </div>
+            <div class="column-content">
+                <form id="request-form" onsubmit="event.preventDefault(); sendRequest();">
+                    <div class="section">
+                        <div class="form-row">
+                            <select id="method">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="PATCH">PATCH</option>
+                                <option value="DELETE">DELETE</option>
+                                <option value="HEAD">HEAD</option>
+                                <option value="OPTIONS">OPTIONS</option>
+                            </select>
+                            <input type="url" id="url" placeholder="https://api.example.com/endpoint">
+                        </div>
+                        <div class="proxy-mode-section">
+                            <div class="section-title proxy-mode-title">Proxy Mode</div>
+                            <select id="request-mode" class="select-full-width">
+                                <option value="fetch">JS Fetch</option>
+                                <option value="corsproxy" selected>CorsProxy.io (Public proxy)</option>
+                                <option value="allorigins">AllOrigins (Public proxy)</option>
+                                <option value="codetabs">CodeTabs (Public proxy)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Headers</div>
+                        <div class="headers-container" id="headers-container">
+                            <div class="header-row">
+                                <input type="text" class="header-key" placeholder="Header name" value="Cache-Control">
+                                <input type="text" class="header-value" placeholder="Header value" value="no-cache">
+                                <button type="button" class="btn btn-danger"
+                                    onclick="removeHeader(this)">Remove</button>
+                            </div>
+                            <div class="header-row">
+                                <input type="text" class="header-key" placeholder="Header name" value="Pragma">
+                                <input type="text" class="header-value" placeholder="Header value" value="no-cache">
+                                <button type="button" class="btn btn-danger"
+                                    onclick="removeHeader(this)">Remove</button>
+                            </div>
+                            <div class="header-row">
+                                <input type="text" class="header-key" placeholder="Header name" value="Accept">
+                                <input type="text" class="header-value" placeholder="Header value" value="*/*">
+                                <button type="button" class="btn btn-danger"
+                                    onclick="removeHeader(this)">Remove</button>
+                            </div>
+                            <div class="header-row">
+                                <input type="text" class="header-key" placeholder="Header name" value="Cookie">
+                                <input type="text" class="header-value" placeholder="Header value" value="">
+                                <button type="button" class="btn btn-danger"
+                                    onclick="removeHeader(this)">Remove</button>
+                            </div>
+                            <div class="header-row">
+                                <input type="text" class="header-key" placeholder="Header name" value="User-Agent">
+                                <input type="text" class="header-value" placeholder="Header value"
+                                    value="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36">
+                                <button type="button" class="btn btn-danger"
+                                    onclick="removeHeader(this)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-add-header" onclick="addHeader()">+ Add Header</button>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Body</div>
+                        <textarea id="body" placeholder='Enter request body (e.g., {"key": "value"})'></textarea>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-send" id="send-btn">Send Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="column-header">
+                <h2>Response</h2>
+            </div>
+            <div class="column-content right-column">
+                <div id="response-section" class="response-wrapper">
+                    <div class="empty-response" id="empty-response">No response yet. Send a request to see the response
+                        here.</div>
+
+                    <div id="response-content" hidden>
+                        <div class="response-header">
+                            <span class="status-badge" id="status-badge"></span>
+                            <span class="response-time" id="response-time"></span>
+                        </div>
+
+                        <div class="response-headers-section">
+                            <div class="section-title">Response Headers</div>
+                            <div class="response-headers-content">
+                                <div class="response-headers-list" id="response-headers"></div>
+                            </div>
+                        </div>
+
+                        <div class="response-body-section">
+                            <div class="section-title">Response Body</div>
+                            <div class="response-body-content">
+                                <div class="response-body" id="response-body"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addHeader() {
+            const container = document.getElementById('headers-container');
+            const row = document.createElement('div');
+            row.className = 'header-row';
+            row.innerHTML = `
+                <input type="text" class="header-key" placeholder="Header name">
+                <input type="text" class="header-value" placeholder="Header value">
+                <button type="button" class="btn btn-danger" onclick="removeHeader(this)">Remove</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeHeader(btn) {
+            btn.parentElement.remove();
+        }
+
+        function getHeaders() {
+            const headers = {};
+            const rows = document.querySelectorAll('.header-row');
+            rows.forEach(row => {
+                const key = row.querySelector('.header-key').value.trim();
+                const value = row.querySelector('.header-value').value.trim();
+                if (key && value) {
+                    headers[key] = value;
+                }
+            });
+            return headers;
+        }
+
+        function getStatusClass(status) {
+            if (status >= 200 && status < 300) return 'status-success';
+            if (status >= 400) return 'status-error';
+            return 'status-info';
+        }
+
+        function formatTime(ms) {
+            if (ms < 1000) return `${ms}ms`;
+            return `${(ms / 1000).toFixed(2)}s`;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        function getRequestUrl(url, mode) {
+            switch (mode) {
+                case 'fetch':
+                    return url;
+                case 'corsproxy':
+                    return `https://corsproxy.io/?${encodeURIComponent(url)}`;
+                case 'allorigins':
+                    return `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                case 'codetabs':
+                    return `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`;
+                default:
+                    return url;
+            }
+        }
+
+        async function sendRequest() {
+            const method = document.getElementById('method').value;
+            const url = document.getElementById('url').value;
+            const body = document.getElementById('body').value.trim();
+            const requestMode = document.getElementById('request-mode').value;
+            const headers = getHeaders();
+            const sendBtn = document.getElementById('send-btn');
+            const emptyResponse = document.getElementById('empty-response');
+            const responseContent = document.getElementById('response-content');
+
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            // Disable button and show loading
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = 'Sending... <span class="loading"></span>';
+            emptyResponse.hidden = true;
+            responseContent.hidden = false;
+
+            // Show loading state
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.textContent = 'Loading...';
+            statusBadge.className = 'status-badge status-loading';
+
+            // Show skeleton placeholders
+            const headersList = document.getElementById('response-headers');
+            headersList.innerHTML = `
+                <div class="skeleton skeleton-header-row"></div>
+                <div class="skeleton skeleton-header-row"></div>
+                <div class="skeleton skeleton-header-row"></div>
+                <div class="skeleton skeleton-header-row"></div>
+                <div class="skeleton skeleton-header-row"></div>
+            `;
+
+            const responseBody = document.getElementById('response-body');
+            responseBody.innerHTML = '<div class="skeleton skeleton-body"></div>';
+
+            // Start timer for response time
+            const startTime = performance.now();
+            let timerInterval = setInterval(() => {
+                const elapsed = Math.round(performance.now() - startTime);
+                document.getElementById('response-time').textContent = `Response time: ${elapsed}ms`;
+            }, 10); // Update every 10ms for smooth increment
+
+            try {
+                // Get the request URL (with or without proxy)
+                const requestUrl = getRequestUrl(url, requestMode);
+
+                const options = {
+                    method: method,
+                    headers: headers
+                };
+
+                // Only include body for methods that support it
+                if (body && ['POST', 'PUT', 'PATCH'].includes(method)) {
+                    options.body = body;
+                }
+
+                const response = await fetch(requestUrl, options);
+                const endTime = performance.now();
+                const duration = Math.round(endTime - startTime);
+
+                // Clear timer
+                clearInterval(timerInterval);
+
+                // Get response text
+                const responseText = await response.text();
+
+                // Display status
+                const statusBadge = document.getElementById('status-badge');
+                statusBadge.textContent = `${response.status} ${response.statusText}`;
+                statusBadge.className = `status-badge ${getStatusClass(response.status)}`;
+
+                // Display time
+                document.getElementById('response-time').textContent = `Response time: ${formatTime(duration)}`;
+
+                // Display headers (replace skeletons)
+                const headersList = document.getElementById('response-headers');
+                headersList.innerHTML = '';
+                response.headers.forEach((value, key) => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<strong>${key}:</strong> ${value}`;
+                    headersList.appendChild(div);
+                });
+
+                // Display body (replace skeleton)
+                const responseBody = document.getElementById('response-body');
+                responseBody.innerHTML = '';
+                responseBody.textContent = responseText;
+
+                emptyResponse.hidden = true;
+                responseContent.hidden = false;
+
+            } catch (error) {
+                // Clear timer
+                clearInterval(timerInterval);
+
+                const endTime = performance.now();
+                const duration = Math.round(endTime - startTime);
+
+                // Display error
+                const statusBadge = document.getElementById('status-badge');
+                statusBadge.textContent = `Error: ${error.message}`;
+                statusBadge.className = 'status-badge status-error';
+
+                document.getElementById('response-time').textContent = `Failed after: ${formatTime(duration)}`;
+
+                // Clear skeleton headers (if any)
+                const headersList = document.getElementById('response-headers');
+                headersList.innerHTML = '';
+
+                // Display error in body (replace skeleton)
+                const responseBody = document.getElementById('response-body');
+                responseBody.innerHTML = '';
+                responseBody.textContent = error.stack || error.message;
+
+                emptyResponse.hidden = true;
+                responseContent.hidden = false;
+            } finally {
+                // Re-enable button
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = 'Send Request';
+            }
+        }
+    </script>
+</body>
+
+</html>
